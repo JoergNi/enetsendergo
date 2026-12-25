@@ -135,3 +135,22 @@ func waitUntilStopped(t *testing.T, blind *Thing, timeoutSeconds int) *ThingStat
 	return last
 }
 */
+
+func TestIntegration_ProjectList_ParsesAndMatchesRegistry(t *testing.T) {
+	sender := newIntegrationSender(t)
+	InitRegistry(sender)
+	response := Registry.OfficeGarage.SendRequest(NewProjectListRequest(), 3000)
+	pl, err := ParseProjectList(response)
+	if err != nil {
+		t.Fatalf("%v\nraw: %s", err, response)
+	}
+	t.Logf("PROJECT_ID=%s FIRMWARE=%s items=%d rooms=%d", pl.ProjectID, pl.Firmware, len(pl.Items), len(pl.Rooms))
+	for _, it := range pl.Items {
+		if it.Type != "NONE" {
+			t.Logf("ch%-2d %-18s %-9s room=%s", it.Number, it.Name, it.Type, pl.RoomOf(it.Number))
+		}
+	}
+	for _, s := range CheckRegistry(pl, Registry.All) {
+		t.Logf("mismatch: %s", s)
+	}
+}

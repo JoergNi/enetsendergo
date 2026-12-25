@@ -1,3 +1,5 @@
 module enetsender
 
 go 1.22
+
+toolchain go1.26.12
